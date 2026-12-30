@@ -1,0 +1,7 @@
+interface:
+  display_name: "SUBMARINE UI"
+  short_description: "Единый стиль FIN, админки сайта и рабочих мест сборки"
+  brand_color: "#096484"
+  icon_small: "./assets/sign.svg"
+  icon_large: "./assets/word.svg"
+  default_prompt: "Примени $submarine-ui к этому интерфейсу, проверь действия до результата и покажи сравнение на ПК."

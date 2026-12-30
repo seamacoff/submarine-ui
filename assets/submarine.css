@@ -1,0 +1,130 @@
+/* SUBMARINE UI 2 · load this file once and scope the interface with .sm */
+@import "./tokens.css";
+@font-face { font-family:"Proxima Soft"; src:url(fonts/proxima-soft-400.woff2) format("woff2"); font-weight:400; font-display:swap }
+@font-face { font-family:"Proxima Soft"; src:url(fonts/proxima-soft-600.woff2) format("woff2"); font-weight:600; font-display:swap }
+@font-face { font-family:"Proxima Soft"; src:url(fonts/proxima-soft-700.woff2) format("woff2"); font-weight:700; font-display:swap }
+.sm {
+  color-scheme:light; margin:0; color:var(--sm-text); background:var(--sm-paper);
+  font:400 var(--sm-body)/1.4 "Proxima Soft", system-ui, sans-serif;
+  -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+}
+.sm, .sm * { box-sizing:border-box }
+.sm [hidden] { display:none !important }
+.sm :is(h1,h2,p) { margin:0; overflow-wrap:anywhere }
+.sm h1 { font-size:var(--sm-title); line-height:1.2 }
+.sm h2 { font-size:var(--sm-section); line-height:1.25 }
+.sm :is(small,.muted) { font-size:var(--sm-caption); color:var(--sm-muted) }
+.sm a { color:var(--sm-link); text-underline-offset:3px }
+.sm :focus-visible { outline:2px solid var(--sm-focus); outline-offset:2px }
+.sm .skip { position:fixed; z-index:5; inset:6px auto auto 6px; background:white; padding:8px; transform:translateY(-150%) }
+.sm .skip:focus { transform:none }
+.sm :is(.row,.brand,.person,.bar,.tools,.tabs,.foot) { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sm-sm) }
+.sm .spread { justify-content:space-between }
+.sm .tools { align-items:end }
+.sm .card { min-width:0; padding:var(--sm-pad); background:var(--sm-panel); border:1px solid var(--sm-line); border-radius:var(--sm-radius-panel) }
+.sm .page { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; min-width:0; padding:var(--sm-gap) var(--sm-pad); gap:var(--sm-sm) }
+.sm .layout { display:grid; grid-template-columns:var(--sm-rail) minmax(0,1fr); min-height:100dvh }
+.sm .rail { position:sticky; top:0; height:100dvh; overflow:auto; display:flex; flex-direction:column; gap:var(--sm-pad); padding:16px 8px; background:var(--sm-panel); border-inline-end:1px solid var(--sm-line) }
+.sm .brand { margin:0 6px; text-decoration:none; flex-wrap:nowrap }
+.sm .brand img { display:block; width:112px }
+.sm .brand .sign { width:44px }
+.sm .rail nav { display:grid; gap:2px }
+.sm .rail nav small { margin:8px 8px 4px; font-weight:600 }
+.sm .rail nav a { display:flex; align-items:center; gap:8px; color:var(--sm-secondary); padding:6px 8px; min-height:var(--sm-row); font-weight:600; border-radius:var(--sm-radius); text-decoration:none }
+.sm .rail nav a[aria-current] { color:var(--sm-link); background:var(--sm-info) }
+.sm .person { margin-top:auto; padding-inline:6px; line-height:1.25 }
+.sm .person small { display:block; margin-top:3px }
+.sm .face { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:50%; background:var(--sm-info); color:var(--sm-link); font-weight:700; object-fit:cover }
+.sm .icon { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round }
+.sm label { display:grid; gap:var(--sm-xs); font-size:var(--sm-table); color:var(--sm-secondary); min-width:0 }
+.sm :where(.btn,input:not([type=checkbox],[type=radio]),select,textarea) {
+  min-height:var(--sm-hit); min-width:0; max-width:100%; padding:5px 9px;
+  color:var(--sm-text); background:var(--sm-panel); border:1px solid var(--sm-control-line);
+  border-radius:var(--sm-radius); font:400 var(--sm-body)/1.35 "Proxima Soft",system-ui,sans-serif;
+}
+.sm input::placeholder { color:var(--sm-muted) }
+.sm input { accent-color:var(--sm-link) }
+.sm :is(button,.btn,select,summary) { cursor:pointer }
+.sm .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:600; font-size:var(--sm-table); text-decoration:none }
+.sm .btn.primary { color:var(--sm-primary-ink); background:var(--sm-primary); border-color:var(--sm-primary); font-weight:700 }
+.sm .btn.danger { color:var(--sm-stop); border-color:currentColor }
+.sm .btn:disabled { cursor:default; color:var(--sm-muted); border-color:var(--sm-line); background:var(--sm-subtle) }
+.sm .tabs { gap:16px; border-bottom:1px solid var(--sm-control-line) }
+.sm .tabs button { background:none; color:var(--sm-muted); font:600 var(--sm-body)/1.35 "Proxima Soft",system-ui,sans-serif; min-height:var(--sm-hit); border:0; border-bottom:2px solid transparent; padding:4px 2px }
+.sm .tabs button[aria-pressed=true] { border-color:var(--sm-link); color:var(--sm-link) }
+.sm .tag { display:inline-block; padding:2px 6px; border-radius:var(--sm-radius); font-size:var(--sm-caption); font-weight:600; background:var(--sm-info); color:var(--sm-link) }
+.sm .ok { background:var(--sm-ok-bg); color:var(--sm-ok) }
+.sm .warn { background:var(--sm-warn-bg); color:var(--sm-warn) }
+.sm .stop { background:var(--sm-stop-bg); color:var(--sm-stop) }
+.sm .sheet { background:var(--sm-panel); border:1px solid var(--sm-control-line); min-width:0 }
+.sm .scroll { overflow:auto; max-height:min(67dvh,780px); scroll-padding-block-start:36px }
+.sm .grid { width:100%; border-collapse:separate; border-spacing:0; font-size:var(--sm-table); text-align:start; line-height:1.35 }
+.sm .grid :is(th,td) { min-width:0; height:var(--sm-row); padding:4px 8px; overflow-wrap:anywhere; border-bottom:1px solid var(--sm-line); vertical-align:middle; text-align:start }
+.sm .grid :is(th,td)+:is(th,td) { border-inline-start:1px solid var(--sm-line) }
+.sm .grid thead th { position:sticky; z-index:1; top:0; background:var(--sm-head); color:var(--sm-secondary); font-weight:600; border-color:var(--sm-control-line) }
+.sm .grid .num { text-align:end; white-space:nowrap }
+.sm .grid tr:has(.open) { cursor:pointer }
+.sm .grid tr:focus-within { background:var(--sm-row-hover) }
+.sm .grid tr[data-selected=true] { background:var(--sm-selected) }
+.sm .grid .open { background:none; color:var(--sm-link); padding:1px 0; border:0; min-height:24px; font:inherit; font-weight:600; text-align:start; overflow-wrap:anywhere }
+.sm .grid .btn { min-height:var(--sm-row-action); padding:2px 8px }
+.sm .foot { color:var(--sm-muted); font-size:var(--sm-table); padding:8px }
+.sm dialog { width:min(440px,calc(100% - 24px)); max-height:calc(100dvh - 24px); overscroll-behavior:contain; overflow:auto; padding:var(--sm-pad); color:var(--sm-text); background:var(--sm-panel); border:none; border-radius:var(--sm-radius-dialog); box-shadow:var(--sm-shadow) }
+.sm dialog::backdrop { background:var(--sm-shade) }
+.sm dialog form { display:grid; gap:var(--sm-gap); grid-template-columns:minmax(0,1fr) }
+.sm dialog .row { justify-content:flex-end; padding-top:var(--sm-gap); border-top:1px solid var(--sm-line) }
+.sm [aria-invalid=true] { border-color:var(--sm-stop) }
+/* A shift terminal can use a top bar without duplicating desktop navigation. */
+.sm[data-layout=shift] { --sm-primary:var(--sm-sky); --sm-primary-ink:var(--sm-shift-ink); --sm-hover:var(--sm-shift-hover); --sm-hit:var(--sm-touch); --sm-row:var(--sm-touch); --sm-radius:8px }
+.sm[data-layout=shift] .layout { display:block }
+.sm[data-layout=shift] .grid .open { min-height:36px }
+.sm .bar { min-height:64px; padding:8px var(--sm-pad); justify-content:space-between; color:white; background:var(--sm-graphite) }
+.sm .bar .brand b { font-size:14px; letter-spacing:.03em; border-inline-start:1px solid var(--sm-muted); padding-inline-start:12px }
+.sm .bar small,.sm .bar a { color:white }
+.sm .bar .person { margin:0 }
+.sm .bar :focus-visible { outline-color:var(--sm-sky) }
+.sm .bar a[aria-current] { padding:10px 12px; border-radius:8px; color:var(--sm-shift-ink); background:var(--sm-sky); text-decoration:none; font-weight:600 }
+@media (hover:hover) {
+  .sm .btn:not(:disabled):hover { background:var(--sm-row-hover); border-color:var(--sm-link) }
+  .sm .btn.primary:not(:disabled):hover { background:var(--sm-hover); border-color:var(--sm-hover) }
+  .sm .btn.danger:not(:disabled):hover { color:var(--sm-stop); border-color:currentColor; background:var(--sm-stop-bg) }
+  .sm .grid tr:has(.open):hover:not([data-selected=true]), .sm .rail nav a:not([aria-current]):hover { background:var(--sm-row-hover) }
+  .sm .open:hover { text-decoration:underline }
+}
+/* Optional narrow rail with accessible icon names on desktop. */
+@media (min-width:981px) {
+  .sm[data-rail=compact] .layout { grid-template-columns:var(--sm-rail-small) minmax(0,1fr) }
+  .sm[data-rail=compact] .rail { padding-inline:6px; align-items:center }
+  .sm[data-rail=compact] .rail .brand { margin:0 }
+  .sm[data-rail=compact] .rail .brand .sign { width:36px }
+  .sm[data-rail=compact] .rail :is(.brand img:not(.sign),nav small,.person b,.nav-label) { display:none }
+  .sm[data-rail=compact] .rail nav a { justify-content:center; width:38px; min-height:36px }
+  .sm[data-rail=compact] .rail .person { padding:0 }
+  .sm[data-rail=compact] .rail .rail-toggle { padding:0; width:36px }
+  .sm[data-rail=compact] .rail .rail-toggle .icon { transform:scaleX(-1) }
+}
+@media (max-width:980px) {
+  .sm .rail .rail-toggle { display:none }
+  .sm { --sm-hit:var(--sm-touch); --sm-row-action:var(--sm-touch); --sm-row:var(--sm-touch) }
+  .sm .layout { display:block }
+  .sm .rail { position:static; height:auto; padding:8px; gap:8px; flex-direction:row; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--sm-line) }
+  .sm .rail nav { display:flex; gap:4px; flex-wrap:wrap }
+  .sm .rail :is(.person,nav small),.sm .bar .person b { display:none }
+  .sm .page { padding:12px }
+  .sm :is(input:not([type=checkbox],[type=radio]),select,textarea) { font-size:16px }
+}
+@media (max-width:680px) {
+  .sm .tools label { width:100% }
+  .sm .grid[data-cards] :is(tbody,tr,td) { display:block }
+  .sm .grid[data-cards] thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .sm .grid[data-cards] td { height:auto; padding:2px 0; border:0 }
+  .sm .grid[data-cards] td[data-label]::before { content:attr(data-label) " · "; color:var(--sm-muted) }
+  .sm .grid[data-cards] tr { padding:6px 10px; border-bottom:1px solid var(--sm-line) }
+  .sm .grid[data-cards] .num { text-align:start }
+  .sm .grid[data-cards] .open { min-height:var(--sm-touch) }
+  .sm .bar { min-height:56px }
+}
+@media (forced-colors:active) {
+  .sm :focus-visible { outline-color:Highlight }
+  .sm [aria-current],.sm [aria-pressed=true] { outline:1px solid Highlight; outline-offset:-1px }
+}

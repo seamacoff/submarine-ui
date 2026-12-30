@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUBMARINE UI · 2.0</title><link rel="stylesheet" href="assets/submarine.css"><link rel="icon" href="assets/sign.svg">
+<style>
+h3{margin:0;font-size:16px}
+main{max-width:1120px;margin:auto;padding:24px 16px 60px}
+header,section{margin-bottom:18px}
+header img{width:132px}
+#cards,#palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+#cards article{display:flex;flex-direction:column;gap:12px}
+#cards details{margin-top:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sm-subtle);padding:10px;font-size:12px;user-select:all}
+i{width:32px;height:32px;border-radius:4px;border:1px solid var(--sm-line)}
+#palette code{overflow-wrap:anywhere;min-width:0}
+#palette div{padding:8px}
+.sm main p{margin:0;color:var(--sm-secondary)}
+.sm main a.btn{text-decoration:none}
+#links{margin:14px 0 20px}
+</style>
+<body class="sm"><main>
+<header class="row spread"><div class="row"><img src="assets/word.svg" alt="SUBMARINE"><h1>UI 2.0</h1></div>
+<a class="btn primary" href="assets/example.html">Открыть журнал заявок →</a></header>
+<nav class="row" id="links" aria-label="Справочник"><a href="#components">Компоненты</a><a href="#colors">Переменные CSS</a><a href="references/brief.md">Стандарт</a><a href="references/design.md">Дизайн-проверки</a><a href="references/product-design.md">Product Design</a><a href="docs/dom.md">DOM и данные</a></nav>
+<section id="components"><h2>Компоненты</h2><p>Разверните HTML, чтобы скопировать разметку. Подключите submarine.css и поместите пример внутрь .sm. Поведение форм и таблицы показано в журнале.</p></section>
+<section id="cards"></section>
+<section id="colors" class="row spread"><h2>Переменные CSS</h2><label>Поиск по имени или значению<input type="search" placeholder="Например, primary"></label><span role="status"></span></section>
+<section id="palette"></section>
+</main>
+<script>
+const samples=[
+['Команды','Одна основная команда на шаг.','<div class="row"><button type="button" class="btn primary">Сохранить</button><button type="button" class="btn">Отмена</button></div>'],
+['Ограничения','Укажите причину блокировки рядом с действием.','<div class="row"><button type="button" class="btn danger">Удалить</button><button class="btn" disabled>Отправить</button><small>Нет получателя</small></div>'],
+['Статус','Текст сохраняет смысл без цвета.','<div class="row"><span class="tag">Новая</span><span class="tag ok">Готово</span><span class="tag warn">Нужны данные</span><span class="tag stop">Отказ</span></div>'],
+['Поиск','Сохраните запрос при возврате из окна.','<label>Поиск заявок<input type="search" placeholder="Номер или тема"></label>'],
+['Фильтр','Покажите текущее значение.','<label>Статус<select><option>Все статусы</option><option>В работе</option><option>Готово</option></select></label>'],
+['Ошибка ввода','Свяжите поле с объяснением.','<label>Тема<input required aria-invalid="true" aria-describedby="err"></label><span id="err" class="message stop" role="alert">Укажите тему заявки.</span>'],
+['Группа','Для взаимоисключающих режимов обновляйте aria-pressed.','<div class="tabs" role="group" aria-label="Заявки"><button aria-pressed="true">Все</button><button aria-pressed="false">Открытые</button></div>'],
+['Итог','Озвучивайте изменения после пересчёта.','<div class="sheet"><div class="foot spread"><span role="status">Показано 3 из 12</span><b>1 207 позиций</b></div></div>'],
+['Сменный режим','Для голубой кнопки используйте тёмный текст.','<div class="sm" data-layout="shift"><button class="btn primary" type="button">Начать смену</button></div>'],
+['Профиль','Покажите роль рядом с именем.','<div class="person"><span class="face" aria-hidden="true">АС</span><b>Анна Соколова<small>Администратор</small></b></div>'],
+['Раскрытие','Подробности остаются на текущем экране.','<details><summary>Состав заявки</summary><p>Принтер этикеток · 1 шт.</p></details>'],
+['Реестр','Сохраняйте ведущие нули у номеров.','<div class="sheet"><table class="grid" aria-label="Заявки"><thead><tr><th scope="col">Номер</th><th class="num" scope="col">Позиции</th></tr></thead><tbody><tr><td>00101</td><td class="num">1 200</td></tr></tbody></table></div>']
+];
+const $=s=>document.querySelector(s);
+for(const [name,tip,html] of samples){
+ const a=document.createElement('article');a.className='card';
+ a.innerHTML='<h3>'+name+'</h3><p>'+tip+'</p><div>'+html+'</div><details><summary>HTML</summary><pre></pre><button type="button" class="btn">Копировать</button><span role="status"></span></details>';
+ a.querySelector('pre').textContent=html;
+ a.querySelector('details button').onclick=async e=>{
+ const msg=e.target.nextElementSibling;
+ try{await navigator.clipboard.writeText(html);msg.textContent=' Скопировано'}catch{msg.textContent=' Выделите код и скопируйте вручную'}
+ };
+ $('#cards').append(a);
+}
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{for(const x of b.parentElement.children)x.setAttribute('aria-pressed',String(x===b))};
+const tokens={"--sm-graphite":"#343837","--sm-white":"#fff","--sm-sky":"#49b5e4","--sm-shift-ink":"#132d39","--sm-shift-hover":"#71caef","--sm-paper":"#f5f7f8","--sm-panel":"var(--sm-white)","--sm-text":"var(--sm-graphite)","--sm-secondary":"#425761","--sm-muted":"#586970","--sm-line":"#dfe6e9","--sm-control-line":"#c9d8df","--sm-head":"#eaf1f4","--sm-subtle":"#f7fafb","--sm-link":"#096484","--sm-primary":"var(--sm-link)","--sm-primary-ink":"var(--sm-white)","--sm-hover":"#044c67","--sm-info":"#e6f5fc","--sm-row-hover":"#eff8fc","--sm-selected":"#d6edf8","--sm-line-accent":"#92c8de","--sm-focus":"#197598","--sm-ok":"#106b59","--sm-ok-bg":"#e3f5ef","--sm-warn":"#754706","--sm-warn-bg":"#fff5da","--sm-stop":"#ab2548","--sm-stop-bg":"#fff1f3","--sm-shade":"#23333f50","--sm-shadow":"0 8px 26px #1836451c","--sm-xs":"4px","--sm-sm":"8px","--sm-gap":"12px","--sm-pad":"16px","--sm-lg":"24px","--sm-caption":"12px","--sm-table":"13px","--sm-body":"14px","--sm-section":"18px","--sm-title":"24px","--sm-radius":"4px","--sm-radius-panel":"8px","--sm-radius-dialog":"12px","--sm-rail":"202px","--sm-rail-small":"56px","--sm-row":"32px","--sm-row-action":"26px","--sm-hit":"34px","--sm-touch":"44px"};
+const input=$('#colors input');
+(input.oninput=()=>{
+ const list=Object.entries(tokens).filter(pair=>pair.join(' ').toLowerCase().includes(input.value.trim().toLowerCase()));
+ $('#colors span').textContent='Найдено '+list.length+' из '+Object.keys(tokens).length;
+ $('#palette').replaceChildren();
+ for(const [k,v] of list){
+ const d=document.createElement('div');d.className='card row';
+ if(CSS.supports('color',getComputedStyle(document.body).getPropertyValue(k)))d.innerHTML='<i style="background:var('+k+')"></i>';
+ const c=document.createElement('code');c.textContent=k+' '+v;d.append(c);$('#palette').append(d)
+ }
+})();
+</script></body></html>

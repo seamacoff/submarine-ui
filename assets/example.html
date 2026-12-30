@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUBMARINE UI · Журнал заявок</title>
+  <link rel="icon" href="sign.svg">
+  <link rel="stylesheet" href="submarine.css">
+  <style>
+    .grid th, #rows .open, #rows .tag { white-space:nowrap }
+    #rows td:nth-child(3) { min-width:128px }
+    #search { flex:1 1 270px; max-width:440px }
+    .sample-tools { padding-top:6px; justify-content:space-between }
+    #cancel, #keep { margin-inline-end:auto }
+    #note button { margin-inline-start:8px }
+    #empty,.message:not(:empty) { padding:8px 10px }
+    .message:empty { display:contents }
+    @media (max-width:680px) { #search { max-width:none } }
+  </style>
+</head>
+<body class="sm">
+<a href="#work" class="skip">К содержанию</a>
+<div class="layout">
+  <aside class="rail" id="desk">
+    <div class="brand"><img class="sign" src="sign.svg" alt=""><img src="word.svg" alt="SUBMARINE"></div>
+    <nav id="main-nav" aria-label="Разделы кабинета">
+      <small>Служба поддержки</small>
+      <a href="#work" aria-current="page" aria-label="Заявки" title="Заявки"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><span class="nav-label">Заявки</span></a>
+      <a href="#guide" aria-label="Правила оформления" title="Правила оформления"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/></svg><span class="nav-label">Правила оформления</span></a>
+    </nav>
+    <div class="person"><span class="face" aria-hidden="true">АС</span><b>Анна Соколова<small>Администратор</small></b></div>
+    <button class="btn rail-toggle" id="rail-toggle" type="button" aria-controls="main-nav" aria-expanded="true"
+            aria-label="Свернуть меню" title="Свернуть меню">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M19 5v14"/></svg>
+      <span class="nav-label">Свернуть меню</span>
+    </button>
+  </aside>
+  <header class="bar" id="shift" hidden>
+    <div class="brand"><img src="submarine.svg" alt="SUBMARINE"><b>СЕРВИС</b></div>
+    <nav class="row" aria-label="Разделы смены"><a href="#work" aria-current="page">Заявки</a><a href="#guide">Правила оформления</a></nav>
+    <div class="person"><span class="face" aria-hidden="true">АС</span><b>Анна Соколова<small>Администратор</small></b></div>
+  </header>
+  <main class="page" id="work" tabindex="-1">
+    <div class="row spread">
+      <h1 id="heading">Заявки</h1>
+      <div class="row">
+        <button id="switch" class="btn" type="button">Сменный вид</button>
+        <button class="btn primary" id="create">Создать заявку</button>
+      </div>
+    </div>
+    <div class="tabs" role="group" aria-label="Список заявок">
+      <button aria-pressed="true" data-group="all">Все заявки</button>
+      <button aria-pressed="false" data-group="active">Открытые</button>
+      <button aria-pressed="false" data-group="done">Завершённые</button>
+    </div>
+    <div class="tools">
+      <label id="search">Поиск заявок<input type="search" id="query" placeholder="Номер, тема или исполнитель"></label>
+      <label>Статус<select id="filter"><option value="">Все статусы</option><option>Нужны данные</option><option>В работе</option><option>Новая</option><option>Готово</option></select></label>
+      <button class="btn" id="reset">Сбросить</button>
+    </div>
+    <p role="status" id="note" class="message ok"></p>
+    <section class="sheet" aria-label="Журнал">
+      <div class="scroll" tabindex="0" role="region" aria-label="Таблица заявок">
+        <table class="grid" data-cards aria-labelledby="heading">
+          <thead><tr><th scope="col">Номер</th><th scope="col">Тема</th><th scope="col">Исполнитель</th><th scope="col">Статус</th><th scope="col">Следующий шаг</th><th scope="col" class="num">Позиции</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" hidden>По вашему запросу заявок нет. Измените условия или сбросьте фильтры.</p>
+      </div>
+      <div class="foot spread"><span id="total" role="status"></span><span id="attention"></span></div>
+    </section>
+    <div class="row sample-tools">
+      <small>Учебный пример · изменения действуют до обновления страницы</small>
+    </div>
+    <details id="guide" class="card">
+      <summary>Правила оформления</summary>
+      <p>Одна основная команда на шаг. Номер открывает заявку, статус объясняет, что с ней происходит. Проверить возврат фокуса можно клавишей Esc.</p>
+      <div class="row"><a href="../references/brief.md">Стандарт кабинета</a><a href="../references/desktop.png">Очередь сборки</a></div>
+    </details>
+  </main>
+</div>
+<dialog id="modal" aria-labelledby="title">
+  <form id="form" novalidate>
+    <h2 id="title">Новая заявка</h2>
+    <label>Тема<input id="subject" required maxlength="100" aria-describedby="error" autofocus></label>
+    <span class="message stop" id="error" role="alert"></span>
+    <label>Исполнитель<select id="owner"><option>Не назначен</option><option>Анна Соколова</option><option>Алексей Смирнов</option><option>Мария Соколова</option><option>Иван Белов</option></select></label>
+    <p id="state"></p>
+    <div class="row">
+      <button type="button" class="btn" id="cancel">Отмена</button>
+      <button class="btn primary" id="save">Создать заявку</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="discard" aria-labelledby="discard-title" aria-describedby="discard-text">
+  <form method="dialog">
+    <h2 id="discard-title">Закрыть без сохранения?</h2>
+    <p id="discard-text"></p>
+    <div class="row">
+      <button id="keep" class="btn" value="keep" autofocus>Продолжить правку</button>
+      <button class="btn danger" id="drop" value="discard">Закрыть без сохранения</button>
+    </div>
+  </form>
+</dialog>
+<script>
+const el = id => document.getElementById(id);
+const modal = el('modal'), tabs = [...document.querySelectorAll('[data-group]')];
+const data = [["112","Заменить принтер этикеток","Алексей Смирнов","Нужны данные","Уточнить модель",1],["111","Подключить новую кассу","Мария Соколова","В работе","Проверить подключение",1],["110","Выдать доступ к отчётам","Иван Белов","Готово","Доступ выдан",3],["109","Сверить состав поставки","Анна Соколова","В работе","Сопоставить позиции",128],["108","Проверить возврат","Не назначен","Новая","Назначить исполнителя",4],["107","Добавить сотрудников в смену","Иван Белов","Нужны данные","Запросить список",6],["106","Настроить сканер на линии фасовки","Алексей Смирнов","В работе","Проверить чтение",2],["105","Обновить шаблоны","Мария Соколова","Готово","Шаблоны обновлены",12],["104","Сверить остатки расходников","Не назначен","Новая","Назначить исполнителя",15],["103","Обновить адрес получения","Анна Соколова","Готово","Адрес обновлён",1],["102","Восстановить отправку отчётов","Мария Соколова","В работе","Проверить доставку",2],["101","Согласовать заказ упаковки","Иван Белов","Нужны данные","Уточнить тираж",1200]];
+let selected = null, group = 'all';
+function draw() {
+  const term = el('query').value.toLowerCase().trim().replace(/^№\s*/, '');
+  const list = data.filter(r => (group==='all' || (r[3]==='Готово')===(group==='done')) &&
+    (!el('filter').value || r[3]===el('filter').value) && r.slice(0,3).join(' ').toLowerCase().includes(term));
+  el('rows').replaceChildren();
+  el('empty').hidden = !!list.length;
+  for (const r of list) {
+    const tr = el('rows').insertRow();
+    r.forEach((value,i) => {
+      const td = tr.insertCell();
+      if ([2,4,5].includes(i)) td.dataset.label = ['','','Исполнитель','','Дальше','Позиции'][i];
+      const item = document.createElement(i===0 ? 'button' : 'span');
+      item.textContent = i===0 ? '№ '+value : value.toLocaleString('ru-RU');
+      if (i===0) {
+        item.className='open'; item.dataset.id=value;
+        item.setAttribute('aria-label','Открыть заявку № '+value+' · '+r[1]);
+        item.onclick=()=>openForm(r);
+      }
+      if (i===3) item.className='tag '+({'Готово':'ok','Нужны данные':'warn'}[value]||'');
+      if (i===5) td.className='num';
+      td.append(item);
+    });
+    tr.onclick=e=>{
+      if (e.target.closest('button,a,input,select,textarea,summary,label') || !window.getSelection().isCollapsed) return;
+      const button=tr.querySelector('.open'); button.focus({preventScroll:true}); button.click();
+    };
+  }
+  el('total').textContent='Показано '+list.length+' из '+data.length+' · позиций '+list.reduce((n,r)=>n+r[5],0).toLocaleString('ru-RU');
+  el('attention').textContent='Нужны данные по заявкам · '+list.filter(r=>r[3]==='Нужны данные').length;
+}
+function changeGroup(next) {
+  group=next; el('filter').value=''; el('note').textContent='';
+  tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===next)));
+  for (const opt of el('filter').options) opt.hidden=!!opt.value && group!=='all' && (opt.value==='Готово')!==(group==='done');
+  el('filter').disabled=group==='done';
+  if(group==='done') el('filter').value='Готово';
+  draw();
+}
+function reset() { el('query').value=''; changeGroup('all') }
+function clearError() { el('error').textContent=''; el('subject').removeAttribute('aria-invalid') }
+function openForm(row) {
+  selected=row;
+  el('title').textContent=row?'Заявка № '+row[0]:'Новая заявка';
+  el('subject').value=row?.[1]||''; el('owner').value=row?.[2]||'Не назначен';
+  el('state').hidden=!row; el('state').textContent=row?row[3]+' · '+row[4]:'';
+  el('save').textContent=row?'Сохранить':'Создать заявку';
+  clearError(); modal.showModal();
+}
+el('form').onsubmit=e=>{
+  e.preventDefault();
+  const subject=el('subject').value.trim(), owner=el('owner').value;
+  if (!subject) {
+    el('error').textContent='Укажите тему заявки.'; el('subject').setAttribute('aria-invalid','true'); el('subject').focus(); return;
+  }
+  const created=!selected;
+  const row=selected||[String(+data[0][0]+1),'','','Новая','Назначить исполнителя',1];
+  row[1]=subject; row[2]=owner;
+  if (row[3]!=='Готово' && owner==='Не назначен') { row[3]='Новая'; row[4]='Назначить исполнителя' }
+  else if (row[3]==='Новая') { row[3]='В работе'; row[4]='Проверить заявку' }
+  modal.close();
+  if (created) data.unshift(row);
+  draw();
+  const target=document.querySelector('[data-id="'+row[0]+'"]');
+  el('note').textContent=(created?'Создана':'Сохранена')+' заявка № '+row[0]+(target?'':'. Она скрыта текущим фильтром.');
+  if (target) {
+    target.focus();
+  } else {
+    const show = document.createElement('button');
+    show.type='button'; show.className='btn'; show.textContent='Сбросить фильтры и показать';
+    show.onclick=()=>{ reset(); document.querySelector('[data-id="'+row[0]+'"]').focus() };
+    el('note').append(show);
+    show.focus();
+  }
+};
+tabs.forEach(b=>b.onclick=()=>changeGroup(b.dataset.group));
+el('query').oninput=el('filter').onchange=()=>{ el('note').textContent=''; draw() };
+el('subject').oninput=clearError;
+el('create').onclick=()=>openForm(null);
+function cancelForm() {
+  const changed=el('subject').value.trim()!==(selected?.[1]||'') ||
+    el('owner').value!==(selected?.[2]||'Не назначен');
+  if (!changed) return modal.close();
+  el('discard-text').textContent=selected
+    ? 'Правки в заявке № '+selected[0]+' будут потеряны.'
+    : 'Новая заявка и введённые данные будут потеряны.';
+  el('discard').returnValue='keep';
+  el('discard').showModal();
+}
+el('discard').onclose=()=>{
+  if(el('discard').returnValue==='discard') modal.close();
+  else el('subject').focus();
+};
+modal.oncancel=e=>{e.preventDefault();cancelForm()};
+el('cancel').onclick=cancelForm;
+el('reset').onclick=reset;
+el('rail-toggle').onclick=()=>{
+  const compact=document.body.dataset.rail!=='compact';
+  const toggle=el('rail-toggle');
+  document.body.dataset.rail=compact?'compact':'open';
+  toggle.setAttribute('aria-expanded',String(!compact));
+  toggle.title=compact?'Развернуть меню':'Свернуть меню';
+  toggle.setAttribute('aria-label',toggle.title);
+};
+el('switch').onclick=()=>{
+  const shift=document.body.dataset.layout!=='shift';
+  document.body.dataset.layout=shift?'shift':'desk';
+  el('desk').hidden=shift; el('shift').hidden=!shift;
+  el('switch').textContent=shift?'Вид кабинета':'Сменный вид';
+  window.scrollTo(0,0);
+};
+document.querySelectorAll('a[href="#guide"]').forEach(a=>a.onclick=()=>{el('guide').open=true});
+draw();
+</script>
+</body>
+</html>

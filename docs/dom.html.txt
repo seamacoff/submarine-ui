@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUBMARINE UI · Журнал заявок</title>
+  <link rel="icon" href="sign.svg">
+  <link rel="stylesheet" href="submarine.css">
+  <style>
+    .grid th, #rows .open, #rows .tag { white-space:nowrap }
+    #rows td:nth-child(3) { min-width:128px }
+    #search { flex:1 1 270px; max-width:440px }
+    .sample-tools { padding-top:6px; justify-content:space-between }
+    #cancel, #keep { margin-inline-end:auto }
+    #note button { margin-inline-start:8px }
+    #empty,.message:not(:empty) { padding:8px 10px }
+    .message:empty { display:contents }
+    @media (max-width:680px) { #search { max-width:none } }
+  </style>
+</head>
+<body class="sm">
+<a href="#work" class="skip">К содержанию</a>
+<div class="layout">
+  <aside class="rail" id="desk">
+    <div class="brand">
+<img class="sign" src="sign.svg" alt="">
+<img src="word.svg" alt="SUBMARINE">
+</div>
+    <nav id="main-nav" aria-label="Разделы кабинета">
+      <small>Служба поддержки</small>
+      <a href="#work" aria-current="page" aria-label="Заявки" title="Заявки">
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4">
+</path>
+</svg>
+<span class="nav-label">Заявки</span>
+</a>
+      <a href="#guide" aria-label="Правила оформления" title="Правила оформления">
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14">
+</path>
+</svg>
+<span class="nav-label">Правила оформления</span>
+</a>
+    </nav>
+    <div class="person">
+<span class="face" aria-hidden="true">АС</span>
+<b>Анна Соколова<small>Администратор</small>
+</b>
+</div>
+    <button class="btn rail-toggle" id="rail-toggle" type="button" aria-controls="main-nav" aria-expanded="true" aria-label="Свернуть меню" title="Свернуть меню">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+<path d="M14 5l-7 7 7 7M19 5v14">
+</path>
+</svg>
+      <span class="nav-label">Свернуть меню</span>
+    </button>
+  </aside>
+  <header class="bar" id="shift" hidden="">
+    <div class="brand">
+<img src="submarine.svg" alt="SUBMARINE">
+<b>СЕРВИС</b>
+</div>
+    <nav class="row" aria-label="Разделы смены">
+<a href="#work" aria-current="page">Заявки</a>
+<a href="#guide">Правила оформления</a>
+</nav>
+    <div class="person">
+<span class="face" aria-hidden="true">АС</span>
+<b>Анна Соколова<small>Администратор</small>
+</b>
+</div>
+  </header>
+  <main class="page" id="work" tabindex="-1">
+    <div class="row spread">
+      <h1 id="heading">Заявки</h1>
+      <div class="row">
+        <button id="switch" class="btn" type="button">Сменный вид</button>
+        <button class="btn primary" id="create">Создать заявку</button>
+      </div>
+    </div>
+    <div class="tabs" role="group" aria-label="Список заявок">
+      <button aria-pressed="true" data-group="all">Все заявки</button>
+      <button aria-pressed="false" data-group="active">Открытые</button>
+      <button aria-pressed="false" data-group="done">Завершённые</button>
+    </div>
+    <div class="tools">
+      <label id="search">Поиск заявок<input type="search" id="query" placeholder="Номер, тема или исполнитель" style="">
+</label>
+      <label>Статус<select id="filter">
+<option value="">Все статусы</option>
+<option>Нужны данные</option>
+<option>В работе</option>
+<option>Новая</option>
+<option>Готово</option>
+</select>
+</label>
+      <button class="btn" id="reset">Сбросить</button>
+    </div>
+    <p role="status" id="note" class="message ok">
+</p>
+    <section class="sheet" aria-label="Журнал">
+      <div class="scroll" tabindex="0" role="region" aria-label="Таблица заявок">
+        <table class="grid" data-cards="" aria-labelledby="heading">
+          <thead>
+<tr>
+<th scope="col">Номер</th>
+<th scope="col">Тема</th>
+<th scope="col">Исполнитель</th>
+<th scope="col">Статус</th>
+<th scope="col">Следующий шаг</th>
+<th scope="col" class="num">Позиции</th>
+</tr>
+</thead>
+          <tbody id="rows">
+<tr>
+<td>
+<button class="open" data-id="112" aria-label="Открыть заявку № 112 · Заменить принтер этикеток">№ 112</button>
+</td>
+<td>
+<span>Заменить принтер этикеток</span>
+</td>
+<td data-label="Исполнитель">
+<span>Алексей Смирнов</span>
+</td>
+<td>
+<span class="tag warn">Нужны данные</span>
+</td>
+<td data-label="Дальше">
+<span>Уточнить модель</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>1</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="111" aria-label="Открыть заявку № 111 · Подключить новую кассу">№ 111</button>
+</td>
+<td>
+<span>Подключить новую кассу</span>
+</td>
+<td data-label="Исполнитель">
+<span>Мария Соколова</span>
+</td>
+<td>
+<span class="tag ">В работе</span>
+</td>
+<td data-label="Дальше">
+<span>Проверить подключение</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>1</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="110" aria-label="Открыть заявку № 110 · Выдать доступ к отчётам">№ 110</button>
+</td>
+<td>
+<span>Выдать доступ к отчётам</span>
+</td>
+<td data-label="Исполнитель">
+<span>Иван Белов</span>
+</td>
+<td>
+<span class="tag ok">Готово</span>
+</td>
+<td data-label="Дальше">
+<span>Доступ выдан</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>3</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="109" aria-label="Открыть заявку № 109 · Сверить состав поставки">№ 109</button>
+</td>
+<td>
+<span>Сверить состав поставки</span>
+</td>
+<td data-label="Исполнитель">
+<span>Анна Соколова</span>
+</td>
+<td>
+<span class="tag ">В работе</span>
+</td>
+<td data-label="Дальше">
+<span>Сопоставить позиции</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>128</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="108" aria-label="Открыть заявку № 108 · Проверить возврат">№ 108</button>
+</td>
+<td>
+<span>Проверить возврат</span>
+</td>
+<td data-label="Исполнитель">
+<span>Не назначен</span>
+</td>
+<td>
+<span class="tag ">Новая</span>
+</td>
+<td data-label="Дальше">
+<span>Назначить исполнителя</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>4</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="107" aria-label="Открыть заявку № 107 · Добавить сотрудников в смену">№ 107</button>
+</td>
+<td>
+<span>Добавить сотрудников в смену</span>
+</td>
+<td data-label="Исполнитель">
+<span>Иван Белов</span>
+</td>
+<td>
+<span class="tag warn">Нужны данные</span>
+</td>
+<td data-label="Дальше">
+<span>Запросить список</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>6</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="106" aria-label="Открыть заявку № 106 · Настроить сканер на линии фасовки">№ 106</button>
+</td>
+<td>
+<span>Настроить сканер на линии фасовки</span>
+</td>
+<td data-label="Исполнитель">
+<span>Алексей Смирнов</span>
+</td>
+<td>
+<span class="tag ">В работе</span>
+</td>
+<td data-label="Дальше">
+<span>Проверить чтение</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>2</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="105" aria-label="Открыть заявку № 105 · Обновить шаблоны">№ 105</button>
+</td>
+<td>
+<span>Обновить шаблоны</span>
+</td>
+<td data-label="Исполнитель">
+<span>Мария Соколова</span>
+</td>
+<td>
+<span class="tag ok">Готово</span>
+</td>
+<td data-label="Дальше">
+<span>Шаблоны обновлены</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>12</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="104" aria-label="Открыть заявку № 104 · Сверить остатки расходников">№ 104</button>
+</td>
+<td>
+<span>Сверить остатки расходников</span>
+</td>
+<td data-label="Исполнитель">
+<span>Не назначен</span>
+</td>
+<td>
+<span class="tag ">Новая</span>
+</td>
+<td data-label="Дальше">
+<span>Назначить исполнителя</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>15</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="103" aria-label="Открыть заявку № 103 · Обновить адрес получения">№ 103</button>
+</td>
+<td>
+<span>Обновить адрес получения</span>
+</td>
+<td data-label="Исполнитель">
+<span>Анна Соколова</span>
+</td>
+<td>
+<span class="tag ok">Готово</span>
+</td>
+<td data-label="Дальше">
+<span>Адрес обновлён</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>1</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="102" aria-label="Открыть заявку № 102 · Восстановить отправку отчётов">№ 102</button>
+</td>
+<td>
+<span>Восстановить отправку отчётов</span>
+</td>
+<td data-label="Исполнитель">
+<span>Мария Соколова</span>
+</td>
+<td>
+<span class="tag ">В работе</span>
+</td>
+<td data-label="Дальше">
+<span>Проверить доставку</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>2</span>
+</td>
+</tr>
+<tr>
+<td>
+<button class="open" data-id="101" aria-label="Открыть заявку № 101 · Согласовать заказ упаковки">№ 101</button>
+</td>
+<td>
+<span>Согласовать заказ упаковки</span>
+</td>
+<td data-label="Исполнитель">
+<span>Иван Белов</span>
+</td>
+<td>
+<span class="tag warn">Нужны данные</span>
+</td>
+<td data-label="Дальше">
+<span>Уточнить тираж</span>
+</td>
+<td data-label="Позиции" class="num">
+<span>1&nbsp;200</span>
+</td>
+</tr>
+</tbody>
+        </table>
+        <p id="empty" hidden="">По вашему запросу заявок нет. Измените условия или сбросьте фильтры.</p>
+      </div>
+      <div class="foot spread">
+<span id="total" role="status">Показано 12 из 12 · позиций 1&nbsp;375</span>
+<span id="attention">Нужны данные по заявкам · 3</span>
+</div>
+    </section>
+    <div class="row sample-tools">
+      <small>Учебный пример · изменения действуют до обновления страницы</small>
+    </div>
+    <details id="guide" class="card">
+      <summary>Правила оформления</summary>
+      <p>Одна основная команда на шаг. Номер открывает заявку, статус объясняет, что с ней происходит. Проверить возврат фокуса можно клавишей Esc.</p>
+      <div class="row">
+<a href="../references/brief.md">Стандарт кабинета</a>
+<a href="../references/desktop.png">Очередь сборки</a>
+</div>
+    </details>
+  </main>
+</div>
+<dialog id="modal" aria-labelledby="title">
+  <form id="form" novalidate="">
+    <h2 id="title">Новая заявка</h2>
+    <label>Тема<input id="subject" required="" maxlength="100" aria-describedby="error" autofocus="" style="">
+</label>
+    <span class="message stop" id="error" role="alert">
+</span>
+    <label>Исполнитель<select id="owner">
+<option>Не назначен</option>
+<option>Анна Соколова</option>
+<option>Алексей Смирнов</option>
+<option>Мария Соколова</option>
+<option>Иван Белов</option>
+</select>
+</label>
+    <p id="state">
+</p>
+    <div class="row">
+      <button type="button" class="btn" id="cancel">Отмена</button>
+      <button class="btn primary" id="save">Создать заявку</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="discard" aria-labelledby="discard-title" aria-describedby="discard-text">
+  <form method="dialog">
+    <h2 id="discard-title">Закрыть без сохранения?</h2>
+    <p id="discard-text">
+</p>
+    <div class="row">
+      <button id="keep" class="btn" value="keep" autofocus="">Продолжить правку</button>
+      <button class="btn danger" id="drop" value="discard">Закрыть без сохранения</button>
+    </div>
+  </form>
+</dialog>
+
+
+
+</body>
+</html>
