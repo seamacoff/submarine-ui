@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUBMARINE UI · Рабочие сценарии</title>
+<link rel="stylesheet" href="submarine.css">
+<link rel="icon" href="sign.svg">
+<style>
+main.page{max-width:1120px;margin:auto;gap:14px}
+header img{width:128px}
+#orders,#line{display:grid;min-width:0;gap:12px}
+#orders{container-type:inline-size}
+#orders label:first-child{flex:1}
+#orders .tools>*{min-width:0}
+#criteria button{max-width:100%;overflow-wrap:anywhere}
+#results summary{color:var(--sm-link);font-weight:600;padding:5px 0}
+#results details[open] p{padding:6px 0;max-width:42ch}
+#results td{vertical-align:top}
+#line{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+#line>.card{display:grid;gap:12px;align-content:start}
+#scanform input{font-size:18px}
+#scanform button{width:100%}
+#receipt{padding:10px;border-radius:4px}
+#receipt:empty{display:none}
+progress{width:100%;accent-color:var(--sm-ok)}
+@container (max-width:660px){
+  #orders .tools label{width:100%;flex:auto}
+  #orders .grid :is(tbody,tr,td){display:block;height:auto;border:0}
+  #orders .grid tr{border-bottom:1px solid var(--sm-line);padding:6px 0}
+  #orders .grid thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #orders td[data-label]::before{content:attr(data-label) " · ";color:var(--sm-muted)}
+  #results summary{padding:12px 0}
+}
+@media(max-width:760px){#line{grid-template-columns:minmax(0,1fr)}}
+</style>
+<body class="sm">
+<main class="page">
+<header class="row spread"><img src="word.svg" alt="SUBMARINE"><a href="../index.html">К каталогу</a></header>
+<h1>Рабочие сценарии</h1>
+<div class="tabs" role="group" aria-label="Рабочее место">
+<button id="admin" aria-pressed="true">Заказы</button><button id="operator" aria-pressed="false">Приёмка на линии</button>
+</div>
+<section id="orders" aria-label="Отбор заказов">
+<div class="tools">
+<label>Поиск заказа<input id="search" type="search" placeholder="Номер или товар"></label>
+<label>Доставка<select id="op"><option>Любой из</option><option>Все, кроме</option><option>Не заполнено</option><option>Заполнено</option></select></label>
+<div class="row" id="choices"><label class="row"><input type="checkbox" value="ПВЗ">ПВЗ</label><label class="row"><input type="checkbox" value="Курьер">Курьер</label></div>
+<button class="btn" id="reset">Сбросить</button>
+</div>
+<div class="row" id="criteria" hidden></div>
+<div class="sheet">
+<table class="grid" aria-label="Заказы"><thead><tr><th scope="col">Заказ и состав</th><th scope="col">Доставка</th><th scope="col">Сайт</th><th scope="col">Склад</th><th scope="col">Следующий шаг</th></tr></thead><tbody id="results"></tbody></table>
+<p class="card" hidden id="empty">Ничего не найдено. Снимите условие или сбросьте фильтры.</p>
+<div class="foot spread"><span role="status" id="total"></span><span>Учебная компания · Розница</span></div>
+</div>
+<small>Откройте номер, чтобы увидеть состав. Доставка и статус склада проверяются отдельно.</small>
+</section>
+<section id="line" aria-label="Приёмка" hidden>
+<form class="card" id="scanform">
+<h2>Кофе в зёрнах · 250 г</h2>
+<p>Учебная компания · Партия А · Приёмка</p>
+<div class="row spread"><strong id="counter">Принято 0 из 3</strong><span id="left">Осталось 3</span></div>
+<progress id="progress" max="3" value="0" aria-label="Принято пачек"></progress>
+<label>Код пачки<input id="scan" autocomplete="off" placeholder="Например, A01" required></label>
+<button class="btn primary" id="submit">Проверить пачку</button>
+<p id="receipt" role="status"></p>
+<button type="button" class="btn" id="reconcile" hidden>Сверить последнюю операцию</button>
+</form>
+<aside class="card">
+<h2>Проверка без сканера</h2>
+<p>Выберите код. Повторите A01 дважды или попробуйте B01 из другой партии.</p>
+<div class="row" id="samples"></div>
+<label>Ответ на следующую попытку<select id="mode"><option>Подтверждение</option><option>Связь прервана после приёма</option><option>Отказ</option></select></label>
+<p>При потере связи сверьте итог. Код уже мог попасть в журнал.</p>
+<button class="btn" id="restart">Начать тренировку заново</button>
+</aside>
+</section>
+<small>Учебная симуляция · данные хранятся до обновления страницы · запросов к рабочим системам нет</small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const orders=[
+ ['00107','Зёрна 250 г × 2','ПВЗ','Оплачен','Сборка','Проверить состав'],
+ ['00106','Фильтр 1 кг × 1','Курьер','Оплачен','На паузе','Сверить доставку'],
+ ['00105','Дрипы × 12','','Новый','Не передан','Уточнить доставку'],
+ ['00104','Эспрессо 1 кг × 2','Самовывоз','Оплачен','Собран','Выдать заказ'],
+ ['00103','Зёрна 250 г × 4','ПВЗ','Возврат','На паузе','Проверить возврат']
+];
+const boxes=[...document.querySelectorAll('#choices input')];
+const expanded=new Set();
+function button(label,fn){
+ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent=label; b.onclick=fn; return b;
+}
+function draw(){
+ const op=$('op').selectedIndex, term=$('search').value.trim().toLowerCase();
+ const set=boxes.filter(b=>b.checked).map(b=>b.value);
+ $('choices').hidden=op>1;
+ const list=orders.filter(([id,name,ship])=>
+   (id+' '+name).toLowerCase().includes(term) &&
+   (op>1 ? Boolean(ship)===(op===3) : !set.length || set.includes(ship)===(op===0)));
+ const chips=$('criteria'); chips.replaceChildren();
+ function chip(label,clear,focus){
+  const b=button(label+' ×',()=>{clear();draw();focus.focus()});
+  b.setAttribute('aria-label','Снять условие '+label);chips.append(b);
+ }
+ if(term)chip('Поиск · '+term,()=>{$('search').value=''},$('search'));
+ if(op>1)chip($('op').value,()=>{resetShip()},$('op'));
+ else for(const b of boxes)if(b.checked)chip((op?'Кроме · ':'')+b.value,()=>{b.checked=false},b);
+ chips.hidden=!chips.childElementCount;
+ $('results').replaceChildren();
+ for(const [id,name,...cells] of list){
+  const tr=$('results').insertRow(), d=document.createElement('details');
+  d.innerHTML='<summary>№ '+id+'</summary><p>'+name+'</p>';
+  d.open=expanded.has(id);
+  d.ontoggle=()=>{if(d.isConnected)d.open?expanded.add(id):expanded.delete(id)};
+  tr.insertCell().append(d);
+  cells.forEach((value,i)=>{
+   const td=tr.insertCell();td.dataset.label=['Доставка','Сайт','Склад','Дальше'][i];
+   const span=document.createElement('span');span.textContent=value||'Не указана';
+   if(i===2)span.className='tag '+(value==='На паузе'?'warn':value==='Собран'?'ok':'');
+   td.append(span);
+  });
+ }
+ $('empty').hidden=!!list.length;
+ $('total').textContent='Показано '+list.length+' из '+orders.length;
+}
+function resetShip(){$('op').selectedIndex=0;boxes.forEach(b=>b.checked=false)}
+$('reset').onclick=()=>{$('search').value='';resetShip();draw();$('search').focus()};
+$('search').oninput=draw;
+$('op').onchange=()=>{if($('op').selectedIndex>1)boxes.forEach(b=>b.checked=false);draw()};
+boxes.forEach(b=>b.onchange=draw);
+draw();
+const field=$('scan'), ledger=new Set();
+let pending='',waiting=false,count=0;
+function render(message,tone='ok',focus=false){
+ const paused=!!pending, done=count===3;
+ $('counter').textContent='Принято '+count+' из 3';$('left').textContent='Осталось '+(3-count);
+ $('progress').value=count;
+ $('receipt').className=tone;$('receipt').textContent=message;
+ $('reconcile').hidden=!paused;
+ $('restart').disabled=waiting||paused;
+ for(const el of [field,$('submit'),$('mode'),...$('samples').children])el.disabled=paused||waiting||done;
+ $('submit').textContent=done?'Партия принята':waiting?'Проверяем…':paused?'Приём приостановлен':'Проверить пачку';
+ if(focus && !$('line').hidden && (document.activeElement===document.body || $('scanform').contains(document.activeElement))){
+  (paused?$('reconcile'):done?$('restart'):field).focus({preventScroll:true});
+ }
+}
+function confirmCount(text){
+ count=ledger.size;
+ render(text+(count===3?' Партия принята.':''),'ok',true);
+}
+$('scanform').onsubmit=e=>{
+ e.preventDefault();
+ if(waiting||pending||count===3)return;
+ const code=field.value.trim().toUpperCase(), mode=$('mode').selectedIndex;
+ field.value='';$('mode').selectedIndex=0;
+ if(!/^A0[123]$/.test(code))return render(code==='B01'?'Чужая партия. Возьмите пачку партии А.':'Код не распознан. Повторите сканирование.','stop',true);
+ if(ledger.has(code))return render(code+' уже принят. Возьмите следующую пачку.','warn',true);
+ waiting=true;render('Проверяем '+code,'warn');
+ setTimeout(()=>{
+  waiting=false;
+  if(mode===2)return render('Отказ. Пачка не принята. Проверьте код.','stop',true);
+  ledger.add(code);
+  if(mode===1){pending=code;return render('Нет ответа по '+code+'. Сверьте операцию до следующего скана.','warn',true)}
+  confirmCount(code+' принят.');
+ },350);
+};
+$('reconcile').onclick=()=>{
+ if(!pending)return;
+ const code=pending;pending='';confirmCount('Журнал подтвердил приём '+code+'.');
+};
+$('restart').onclick=()=>{ledger.clear();count=0;field.value='';$('mode').selectedIndex=0;render('');field.focus()};
+for(const code of ['A01','A02','A03','B01'])$('samples').append(button(code,()=>{field.value=code;field.focus();$('scanform').requestSubmit()}));
+function switchTo(line){
+ $('orders').hidden=line;$('line').hidden=!line;
+ document.body.dataset.layout=line?'shift':'desk';
+ $('admin').setAttribute('aria-pressed',String(!line));$('operator').setAttribute('aria-pressed',String(line));
+ if(line&&!field.disabled)field.focus({preventScroll:true});
+}
+$('admin').onclick=()=>switchTo(false);$('operator').onclick=()=>switchTo(true);
+</script>
+</body></html>

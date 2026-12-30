@@ -1,8 +1,18 @@
-# SUBMARINE UI · 2.0
+# SUBMARINE UI · 2.1
 
 Стандарт внутренних рабочих интерфейсов SUBMARINE, переносимый навык Codex и интерактивный журнал заявок. Две оболочки для разных ролей — светлый кабинет и сменное рабочее место.
 
-**[Скачать ZIP](https://github.com/seamacoff/submarine-ui/archive/refs/heads/main.zip)** · [Стандарт](references/brief.md) · [Product Design](references/product-design.md) · [Дизайн-проверки](references/design.md) · [DOM и данные](docs/dom.md)
+**[Скачать ZIP](https://codeload.github.com/seamacoff/submarine-ui/zip/refs/heads/main)** · [Стандарт](references/brief.md) · [Product Design](references/product-design.md) · [Дизайн-проверки](references/design.md) · [DOM и данные](docs/dom.md)
+
+**[Установить в Codex с автообновлением каждые 6 часов](docs/install.md)** — скопируйте первое сообщение из инструкции. Подходит для новой установки и перехода с 2.0.
+
+### Админка и ЧЗшница
+
+[Правила и критерии приёмки](references/workflows.md) · [Исходник тренажёра](assets/workflows.html). В локальном каталоге выберите «Заказы и приёмка». Попробуйте исключить ПВЗ, раскрыть заказ и переключиться на линию. Выберите потерю связи, примите A01 и сверьте журнал. Повторный A01 не увеличит итог.
+
+| Заказы с наборами фильтров | Приостановка до сверки |
+|---|---|
+| ![Реестр](docs/screens/orders-1366.png) | ![Сверка](docs/screens/paused-1366.png) |
 
 ![Кабинет с журналом заявок](docs/screens/cabinet.png)
 
@@ -29,9 +39,9 @@
 | Встроить в проект | [CSS](assets/submarine.css), [50 переменных](assets/tokens.css), [JSON](data/tokens.json), [12 образцов HTML](index.html) |
 | Повторить поведение | [Рабочий HTML и JS](assets/example.html), [DOM после рендера](docs/dom.html.txt), [схема и события](docs/dom.md), [12 учебных записей](data/tickets.json) |
 
-## Установка навыка в проект
+## Альтернатива — установка только в проект без автообновления
 
-Из корня нужного проекта на машине с доступом к приватному репозиторию выполните команду ниже. Если папка уже существует, сначала сравните версии. Для установки из ZIP положите содержимое распакованной папки в .agents/skills/submarine-ui так, чтобы SKILL.md лежал сразу внутри неё.
+Из корня нужного проекта на машине с доступом к публичному репозиторию выполните команду ниже. Если папка уже существует, сначала сравните версии. Для установки из ZIP положите содержимое распакованной папки в .agents/skills/submarine-ui так, чтобы SKILL.md лежал сразу внутри неё.
 
 ```sh
 git clone https://github.com/seamacoff/submarine-ui.git .agents/skills/submarine-ui
@@ -79,6 +89,8 @@ PLAYWRIGHT_CHANNEL=chrome SUBMARINE_SHOTS=docs/screens AXE_CORE_FILE=node_module
 ```
 
 [Каталог](scripts/check-catalog.mjs) проверяется при 320, 390 и 1366 px. [Журнал](scripts/check-example.mjs) проверяется при 320, 390, 680, 768, 980, 981, 1024, 1280, 1366 и 1440 px. Без AXE_CORE_FILE проверка axe в журнале пропускается. Для приёмки в конкретном продукте дополнительно проверьте увеличение 200%, экранный диктор, реальные права на тестовом стенде и восстановление после ошибок связи.
+
+[Тренажёр](scripts/check-workflows.mjs) проверяет отборы, узкую рабочую область, сохранение контекста и состояния приёмки при 1366, 768, 390 и 320 px. Для автономной проверки механизма установки выполните `python3 scripts/test-update.py` из отдельной копии исходников.
 
 ## Передача
 
